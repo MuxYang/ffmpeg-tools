@@ -22,8 +22,11 @@
             <ui:NavigationViewItem Content="帧提取" Tag="frameExtract" IconSource="Pictures" />
             <ui:NavigationViewItem Content="媒体信息" Tag="info" IconSource="Library" />
             <ui:NavigationViewItem Content="任务列表" Tag="tasks" IconSource="List" />
+            <ui:NavigationViewItem Content="关于" Tag="about" IconSource="Help" />
         </ui:NavigationView.MenuItems>
 
-        <ui:Frame x:Name="ContentFrame" />
+        <Grid>
+            <ui:Frame x:Name="ContentFrame" />
+        </Grid>
     </ui:NavigationView>
 </Window>

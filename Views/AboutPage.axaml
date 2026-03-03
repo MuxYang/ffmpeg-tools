@@ -1,0 +1,113 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="FFmpegTools.Views.AboutPage">
+
+    <ScrollViewer Padding="24">
+        <StackPanel Spacing="24" MaxWidth="600">
+            <TextBlock Text="关于" FontSize="28" FontWeight="Bold" Margin="0,0,0,8" />
+
+            <!-- App Info -->
+            <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="8" Padding="24">
+                <StackPanel Spacing="16">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="FFmpeg Tools" FontSize="20" FontWeight="Bold" />
+                        <TextBlock Text="一个功能强大的 FFmpeg 图形界面工具" 
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="版本:" FontWeight="SemiBold" MinWidth="80" />
+                            <TextBlock Text="1.0.0" />
+                        </StackPanel>
+                        
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="作者:" FontWeight="SemiBold" MinWidth="80" />
+                            <TextBlock Text="MuxYang" />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="框架:" FontWeight="SemiBold" MinWidth="80" />
+                            <TextBlock Text=".NET 8 + Avalonia 11" />
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Features -->
+            <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="8" Padding="24">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="主要功能" FontSize="16" FontWeight="Bold" />
+                    
+                    <StackPanel Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="✓" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" FontWeight="Bold" />
+                            <TextBlock Text="视频格式转换和编码" />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="✓" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" FontWeight="Bold" />
+                            <TextBlock Text="音频提取和转换" />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="✓" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" FontWeight="Bold" />
+                            <TextBlock Text="多个视频文件合并" />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="✓" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" FontWeight="Bold" />
+                            <TextBlock Text="视频帧提取" />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="✓" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" FontWeight="Bold" />
+                            <TextBlock Text="媒体文件信息查看" />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="✓" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" FontWeight="Bold" />
+                            <TextBlock Text="智能编码选择和批量处理" />
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Requirements -->
+            <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="8" Padding="24">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="系统要求" FontSize="16" FontWeight="Bold" />
+                    
+                    <StackPanel Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="•" />
+                            <TextBlock Text="FFmpeg 4.0 或更高版本" />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="•" />
+                            <TextBlock Text="FFprobe (通常包含在 FFmpeg 中)" />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="•" />
+                            <TextBlock Text="Windows、Linux 或 macOS" />
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Copyright -->
+            <TextBlock Text="© 2026 MuxYang. 保留所有权利。"
+                       Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                       HorizontalAlignment="Center"
+                       Margin="0,16,0,0" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

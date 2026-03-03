@@ -131,6 +131,7 @@ public partial class MainWindow : Window
                 "frameExtract" => typeof(FrameExtractPage),
                 "info" => typeof(MediaInfoPage),
                 "tasks" => typeof(TaskListPage),
+                "about" => typeof(AboutPage),
                 _ => null
             };
 
