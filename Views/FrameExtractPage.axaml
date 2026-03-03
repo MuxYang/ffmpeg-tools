@@ -1,0 +1,171 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             xmlns:vm="using:FFmpegTools.ViewModels"
+             xmlns:local="using:FFmpegTools.Views"
+             x:Class="FFmpegTools.Views.FrameExtractPage"
+             x:DataType="vm:FrameExtractViewModel">
+
+    <DockPanel>
+        <!-- Fixed Bottom Bar -->
+        <Border DockPanel.Dock="Bottom"
+                Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="24,16">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Grid.Column="0"
+                           Text="{Binding StatusMessage}"
+                           VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                           Margin="0,0,24,0" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
+                    <Button Content="添加到队列" Command="{Binding AddToQueueCommand}"
+                            Padding="20,8" />
+                    <Button Content="开始处理" Command="{Binding StartProcessingCommand}"
+                            Classes="accent" Padding="20,8" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Scrollable Content -->
+        <ScrollViewer Padding="24">
+            <StackPanel Spacing="16" MaxWidth="900">
+
+                <!-- Title -->
+                <TextBlock Text="帧提取" FontSize="28" FontWeight="Bold" Margin="0,0,0,8" />
+
+                <!-- File Input Area -->
+                <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1" CornerRadius="8" Padding="16"
+                        x:Name="DropArea"
+                        DragDrop.AllowDrop="True">
+                    <StackPanel Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <ui:SymbolIcon Symbol="Attach" FontSize="20" />
+                            <TextBlock Text="输入文件" FontWeight="SemiBold" FontSize="16"
+                                       VerticalAlignment="Center" />
+                            <Button Content="添加文件" Click="AddFiles_Click" Margin="12,0,0,0" />
+                            <Button Content="清空" Command="{Binding ClearFilesCommand}"
+                                    IsVisible="{Binding HasFiles}" />
+                        </StackPanel>
+
+                        <TextBlock Text="拖放文件到此处，或点击添加文件按钮"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                   IsVisible="{Binding !HasFiles}" Margin="0,8" />
+
+                        <ListBox ItemsSource="{Binding InputFiles}" IsVisible="{Binding HasFiles}"
+                                 MinHeight="120">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Padding="8,4">
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right"
+                                                    Content="✕" FontSize="12" Padding="8,4"
+                                                    Command="{Binding DataContext.RemoveFileCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                                    CommandParameter="{Binding}" />
+                                            <StackPanel VerticalAlignment="Center" Margin="0,0,8,0">
+                                                <TextBlock Text="{Binding Converter={x:Static local:Converters.FileNameConverter}}"
+                                                           FontWeight="SemiBold"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding}"
+                                                           FontSize="11"
+                                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </StackPanel>
+                </Border>
+
+                <!-- Output Settings -->
+                <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1" CornerRadius="8" Padding="16">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="输出设置" FontWeight="SemiBold" FontSize="16" />
+
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="输出目录" />
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Content="浏览"
+                                        Click="BrowseOutputDir_Click" Margin="4,0,0,0" />
+                                <TextBox Text="{Binding OutputDirectory}" />
+                            </DockPanel>
+                            <TextBlock Text="注：图片将保存在该目录下名为 [输入文件名] 的子文件夹中"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+
+                        <StackPanel Margin="0,0,0,8" MinWidth="200">
+                            <TextBlock Text="输出格式" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding ImageFormats}"
+                                      SelectedIndex="{Binding SelectedImageFormatIndex}"
+                                      MinWidth="200" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Extraction Mode -->
+                <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1" CornerRadius="8" Padding="16">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="提取模式" FontWeight="SemiBold" FontSize="16" />
+
+                        <StackPanel Spacing="8">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <RadioButton IsChecked="{Binding ModeIndex, 
+                                    Converter={x:Static local:Converters.IntToBoolConverter}, 
+                                    ConverterParameter=0}" />
+                                <TextBlock Text="按时间间隔" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,8">
+                                <TextBlock Text="每隔 (秒):" VerticalAlignment="Center" />
+                                <NumericUpDown Value="{Binding IntervalSeconds}" Increment="1" Minimum="0.1" 
+                                              Width="100" IsEnabled="{Binding IsIntervalMode}" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <StackPanel Spacing="8">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <RadioButton IsChecked="{Binding ModeIndex, 
+                                    Converter={x:Static local:Converters.IntToBoolConverter}, 
+                                    ConverterParameter=1}" />
+                                <TextBlock Text="提取总数" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="总共提取 (帧数):" VerticalAlignment="Center" />
+                                <NumericUpDown Value="{Binding TotalFrames}" Increment="1" Minimum="1" 
+                                              Width="100" IsEnabled="{Binding IsTotalFramesMode}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Info -->
+                <Border Background="{DynamicResource CardBackgroundFillColorSecondaryBrush}"
+                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1" CornerRadius="8" Padding="16">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="说明" FontWeight="SemiBold" />
+                        <TextBlock Text="• 时间间隔模式：每隔指定秒数提取一帧" 
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" FontSize="12" />
+                        <TextBlock Text="• 总数模式：将整个视频平均分割，提取指定数量的帧" 
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" FontSize="12" />
+                        <TextBlock Text="• 图片保存为 [输出目录]/[输入文件名]/0001.jpg 等格式" 
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" FontSize="12" />
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

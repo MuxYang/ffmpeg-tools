@@ -1,0 +1,29 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:FluentAvalonia.UI.Controls"
+        xmlns:views="using:FFmpegTools.Views"
+        x:Class="FFmpegTools.Views.MainWindow"
+        Title="FFmpeg Tools"
+        Width="1100" Height="750"
+        MinWidth="800" MinHeight="550"
+        WindowStartupLocation="CenterScreen">
+
+    <ui:NavigationView x:Name="NavView"
+                       PaneDisplayMode="Left"
+                       IsBackButtonVisible="False"
+                       PaneTitle="FFmpeg Tools"
+                       IsSettingsVisible="True"
+                       SelectionChanged="NavView_SelectionChanged">
+
+        <ui:NavigationView.MenuItems>
+            <ui:NavigationViewItem Content="视频转换" Tag="convert" IconSource="Video" />
+            <ui:NavigationViewItem Content="音频转换" Tag="convertAudio" IconSource="Audio" />
+            <ui:NavigationViewItem Content="视频合并" Tag="merge" IconSource="Link" />
+            <ui:NavigationViewItem Content="帧提取" Tag="frameExtract" IconSource="Pictures" />
+            <ui:NavigationViewItem Content="媒体信息" Tag="info" IconSource="Library" />
+            <ui:NavigationViewItem Content="任务列表" Tag="tasks" IconSource="List" />
+        </ui:NavigationView.MenuItems>
+
+        <ui:Frame x:Name="ContentFrame" />
+    </ui:NavigationView>
+</Window>

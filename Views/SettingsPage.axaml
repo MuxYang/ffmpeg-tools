@@ -1,0 +1,98 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             xmlns:vm="using:FFmpegTools.ViewModels"
+             x:Class="FFmpegTools.Views.SettingsPage"
+             x:DataType="vm:SettingsViewModel">
+
+    <ScrollViewer Padding="24">
+        <StackPanel Spacing="16" MaxWidth="700">
+
+            <TextBlock Text="设置" FontSize="28" FontWeight="Bold" Margin="0,0,0,8" />
+
+            <!-- FFmpeg / FFprobe paths -->
+            <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="8" Padding="16">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="FFmpeg 路径" FontWeight="SemiBold" FontSize="16" />
+
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="FFmpeg 可执行文件路径" />
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="浏览"
+                                    Click="BrowseFFmpeg_Click" Margin="4,0,0,0" />
+                            <TextBox Text="{Binding FfmpegPath}" Watermark="ffmpeg" />
+                        </DockPanel>
+
+                        <TextBlock Text="FFprobe 可执行文件路径" />
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="浏览"
+                                    Click="BrowseFFprobe_Click" Margin="4,0,0,0" />
+                            <TextBox Text="{Binding FfprobePath}" Watermark="ffprobe" />
+                        </DockPanel>
+
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="检测可用性" Command="{Binding CheckAvailabilityCommand}" />
+                            <TextBlock Text="{Binding StatusMessage}" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Output settings -->
+            <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="8" Padding="16">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="输出设置" FontWeight="SemiBold" FontSize="16" />
+
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="默认输出目录 (留空=源文件目录)" />
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="浏览"
+                                    Click="BrowseOutputDir_Click" Margin="4,0,0,0" />
+                            <TextBox Text="{Binding DefaultOutputDirectory}" />
+                        </DockPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Performance -->
+            <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="8" Padding="16">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="性能" FontWeight="SemiBold" FontSize="16" />
+
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="最大并行任务数" />
+                        <NumericUpDown Value="{Binding MaxParallelTasks}"
+                                       Minimum="1" Maximum="16" FormatString="0"
+                                       Width="150" HorizontalAlignment="Left" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Appearance -->
+            <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="8" Padding="16">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="外观" FontWeight="SemiBold" FontSize="16" />
+
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="主题" />
+                        <ComboBox ItemsSource="{Binding ThemeOptions}"
+                                  SelectedIndex="{Binding SelectedThemeIndex}"
+                                  MinWidth="200" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Panel Height="24" />
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,287 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             xmlns:vm="using:FFmpegTools.ViewModels"
+             xmlns:local="using:FFmpegTools.Views"
+             x:Class="FFmpegTools.Views.ConvertPage"
+             x:DataType="vm:ConvertViewModel">
+
+    <DockPanel>
+        <!-- Fixed Bottom Bar -->
+        <Border DockPanel.Dock="Bottom"
+                Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="24,16">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Grid.Column="0"
+                           Text="{Binding StatusMessage}"
+                           VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                           Margin="0,0,24,0" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
+                    <Button Content="添加到队列" Command="{Binding AddToQueueCommand}"
+                            Padding="20,8" />
+                    <Button Content="开始处理" Command="{Binding StartProcessingCommand}"
+                            Classes="accent" Padding="20,8" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Scrollable Content -->
+        <ScrollViewer Padding="24">
+            <StackPanel Spacing="16" MaxWidth="900">
+
+                <!-- Title -->
+                <TextBlock Text="视频转换" FontSize="28" FontWeight="Bold" Margin="0,0,0,8" />
+
+            <!-- File Input Area -->
+            <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="8" Padding="16"
+                    x:Name="DropArea"
+                    DragDrop.AllowDrop="True">
+                <StackPanel Spacing="8">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <ui:SymbolIcon Symbol="Attach" FontSize="20" />
+                        <TextBlock Text="输入文件" FontWeight="SemiBold" FontSize="16"
+                                   VerticalAlignment="Center" />
+                        <Button Content="添加文件" Click="AddFiles_Click" Margin="12,0,0,0" />
+                        <Button Content="清空" Command="{Binding ClearFilesCommand}"
+                                IsVisible="{Binding HasFiles}" />
+                    </StackPanel>
+
+                    <TextBlock Text="拖放文件到此处，或点击添加文件按钮"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                               IsVisible="{Binding !HasFiles}" Margin="0,8" />
+
+                    <ListBox ItemsSource="{Binding InputFiles}" IsVisible="{Binding HasFiles}"
+                             MinHeight="120">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border Padding="8,4">
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right"
+                                                Content="✕" FontSize="12" Padding="8,4"
+                                                Command="{Binding DataContext.RemoveFileCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                                CommandParameter="{Binding}" />
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,8,0">
+                                            <TextBlock Text="{Binding Converter={x:Static local:Converters.FileNameConverter}}"
+                                                       FontWeight="SemiBold"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding}"
+                                                       FontSize="11"
+                                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+            </Border>
+
+            <!-- Output Format -->
+            <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="8" Padding="16">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="输出设置" FontWeight="SemiBold" FontSize="16" />
+
+                    <WrapPanel Orientation="Horizontal">
+                        <StackPanel Margin="0,0,24,8" MinWidth="200">
+                            <TextBlock Text="输出格式" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding AvailableFormats}"
+                                      SelectedIndex="{Binding SelectedFormatIndex}"
+                                      MinWidth="200" />
+                        </StackPanel>
+
+                        <StackPanel Margin="0,0,24,8" MinWidth="300">
+                            <TextBlock Text="输出目录 (留空=源文件目录)" Margin="0,0,0,4" />
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Content="浏览"
+                                        Click="BrowseOutputDir_Click" Margin="4,0,0,0" />
+                                <TextBox Text="{Binding OutputDirectory}" />
+                            </DockPanel>
+                        </StackPanel>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Video Options -->
+            <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="8" Padding="16">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="视频选项" FontWeight="SemiBold" FontSize="16" />
+
+                    <!-- Video Codec -->
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="视频编码" />
+                        <ComboBox ItemsSource="{Binding AvailableVideoCodecs}"
+                                  SelectedIndex="{Binding SelectedVideoCodecIndex}"
+                                  MinWidth="300">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding DisplayName}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <!-- Preset (show when auto or encoding, not copy) -->
+                    <WrapPanel IsVisible="{Binding CanEditVideoParameters}">
+                        <StackPanel Margin="0,0,24,8" MinWidth="150">
+                            <TextBlock Text="编码预设" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding Presets}"
+                                      SelectedItem="{Binding SelectedPreset}"
+                                      MinWidth="150" />
+                        </StackPanel>
+                    </WrapPanel>
+
+                    <!-- Bitrate Mode (only when actually encoding, not auto or copy) -->
+                    <WrapPanel IsVisible="{Binding IsVideoEncodingEnabled}">
+                        <StackPanel Margin="0,0,24,8" MinWidth="180">
+                            <TextBlock Text="码率模式" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding BitrateModes}"
+                                      SelectedIndex="{Binding BitrateMode, Converter={x:Static local:Converters.BitrateModeConverter}, Mode=TwoWay}"
+                                      MinWidth="180" />
+                        </StackPanel>
+
+                        <StackPanel IsVisible="{Binding IsCRFMode}" MinWidth="150" Margin="0,0,16,8">
+                            <TextBlock Text="CRF 值 (0-51, 推荐 18-28)" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding CrfValue}" MinWidth="100" />
+                        </StackPanel>
+
+                        <StackPanel IsVisible="{Binding IsVideoBitrateMode}" MinWidth="150" Margin="0,0,16,8">
+                            <TextBlock Text="视频码率 (kbps)" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding VideoBitrate}" Watermark="例: 5000"
+                                     MinWidth="100" />
+                        </StackPanel>
+                    </WrapPanel>
+
+                    <!-- Resolution / FPS / PixFmt (not copy, allow auto) -->
+                    <WrapPanel IsVisible="{Binding !IsVideoCopy}">
+                        <StackPanel Margin="0,0,24,8" MinWidth="150">
+                            <TextBlock Text="分辨率" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding Resolutions}"
+                                      SelectedItem="{Binding SelectedResolution}" MinWidth="150" />
+                        </StackPanel>
+
+                        <StackPanel Margin="0,0,16,8" IsVisible="{Binding IsCustomResolution}" MinWidth="100">
+                            <TextBlock Text="宽" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding CustomWidth}" Watermark="1920" MinWidth="80" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,24,8" IsVisible="{Binding IsCustomResolution}" MinWidth="100">
+                            <TextBlock Text="高" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding CustomHeight}" Watermark="1080" MinWidth="80" />
+                        </StackPanel>
+
+                        <StackPanel Margin="0,0,24,8" MinWidth="130">
+                            <TextBlock Text="帧率" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding FrameRates}"
+                                      SelectedItem="{Binding SelectedFrameRate}" MinWidth="130" />
+                        </StackPanel>
+
+                        <StackPanel Margin="0,0,24,8" IsVisible="{Binding IsCustomFrameRate}">
+                            <TextBlock Text="自定义帧率" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding CustomFrameRate}" Watermark="30" MinWidth="80" />
+                        </StackPanel>
+
+                        <StackPanel Margin="0,0,24,8" MinWidth="150">
+                            <TextBlock Text="像素格式" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding PixelFormats}"
+                                      SelectedItem="{Binding SelectedPixelFormat}" MinWidth="150" />
+                        </StackPanel>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Audio Options -->
+            <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="8" Padding="16">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="音频选项" FontWeight="SemiBold" FontSize="16" />
+
+                    <!-- Audio Codec -->
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="音频编码" />
+                        <ComboBox ItemsSource="{Binding AvailableAudioCodecs}"
+                                  SelectedIndex="{Binding SelectedAudioCodecIndex}"
+                                  MinWidth="300">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding DisplayName}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <!-- Audio Options (when encoding, not copy, or auto mode) -->
+                    <WrapPanel IsVisible="{Binding CanEditAudioParameters}">
+                        <StackPanel MinWidth="120" Margin="0,0,16,8">
+                            <TextBlock Text="码率 (kbps)" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding AudioBitrates}"
+                                      SelectedItem="{Binding SelectedAudioBitrate}" MinWidth="120" />
+                        </StackPanel>
+
+                        <StackPanel MinWidth="140" Margin="0,0,16,8">
+                            <TextBlock Text="采样率 (Hz)" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding SampleRates}"
+                                      SelectedItem="{Binding SelectedSampleRate}" MinWidth="140" />
+                        </StackPanel>
+
+                        <StackPanel MinWidth="130" Margin="0,0,16,8">
+                            <TextBlock Text="声道" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding ChannelOptions}"
+                                      SelectedItem="{Binding SelectedChannels}" MinWidth="130" />
+                        </StackPanel>
+
+                        <StackPanel MinWidth="100" Margin="0,0,16,8">
+                            <TextBlock Text="音量 (%)" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding VolumePercent}" Watermark="100" MinWidth="80" />
+                        </StackPanel>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Advanced / Trim -->
+            <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="8" Padding="16">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="高级选项" FontWeight="SemiBold" FontSize="16" />
+
+                    <WrapPanel Orientation="Horizontal">
+                        <StackPanel Margin="0,0,24,8" MinWidth="160">
+                            <TextBlock Text="开始时间 (HH:MM:SS)" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding TrimStart}" Watermark="00:00:00" MinWidth="140" />
+                        </StackPanel>
+
+                        <StackPanel Margin="0,0,24,8" MinWidth="160">
+                            <TextBlock Text="结束时间 (HH:MM:SS)" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding TrimEnd}" Watermark="留空=到结尾" MinWidth="140" />
+                        </StackPanel>
+
+                        <StackPanel Margin="0,0,24,8" MinWidth="200">
+                            <TextBlock Text="硬件加速" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding HwAccelOptions}"
+                                      SelectedItem="{Binding SelectedHwAccel}" MinWidth="200" />
+                        </StackPanel>
+                    </WrapPanel>
+
+                    <StackPanel>
+                        <TextBlock Text="额外参数 (将自动替换冲突的选项)" Margin="0,0,0,4" />
+                        <TextBox Text="{Binding ExtraParameters}"
+                                 Watermark="例: -map 0 -metadata title=&quot;My Video&quot;"
+                                 MinWidth="400" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+    </DockPanel>
+</UserControl>

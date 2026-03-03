@@ -1,0 +1,146 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             xmlns:vm="using:FFmpegTools.ViewModels"
+             xmlns:models="using:FFmpegTools.Models"
+             xmlns:local="using:FFmpegTools.Views"
+             x:Class="FFmpegTools.Views.TaskListPage"
+             x:DataType="vm:TaskListViewModel">
+
+    <DockPanel>
+        <!-- Top toolbar -->
+        <Border DockPanel.Dock="Top" Padding="24,16"
+                Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                BorderThickness="0,0,0,1">
+            <StackPanel Spacing="12">
+                <!-- Title Row -->
+                <TextBlock Text="任务列表" FontSize="28" FontWeight="Bold" />
+
+                <!-- Controls Row -->
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <!-- Parallel count -->
+                    <TextBlock Text="并行数:" VerticalAlignment="Center" />
+                    <NumericUpDown Value="{Binding MaxParallelTasks}" Minimum="1" Maximum="16"
+                                   Width="100" />
+
+                    <!-- Post-completion action -->
+                    <TextBlock Text="完成后:" VerticalAlignment="Center" Margin="12,0,0,0" />
+                    <ComboBox ItemsSource="{Binding PostCompletionOptions}"
+                              SelectedIndex="{Binding SelectedPostCompletionIndex}"
+                              MinWidth="100" />
+
+                    <Border Width="1" Height="24" Background="{DynamicResource DividerStrokeColorDefaultBrush}"
+                            Margin="8,0" />
+
+                    <Button Content="开始全部" Command="{Binding StartAllCommand}"
+                            Classes="accent" />
+                    <Button Content="取消全部" Command="{Binding CancelAllCommand}" />
+                    <Button Content="清理已完成" Command="{Binding ClearCompletedCommand}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Status bar -->
+        <Border DockPanel.Dock="Bottom" Padding="24,8"
+                Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                BorderThickness="0,1,0,0">
+            <TextBlock Text="{Binding StatusSummary}"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+        </Border>
+
+        <!-- Task list -->
+        <ScrollViewer Padding="24,8">
+            <ItemsControl ItemsSource="{Binding Tasks}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="models:ConversionTask">
+                        <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,4">
+                            <DockPanel>
+                                <!-- Right side buttons -->
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4"
+                                            VerticalAlignment="Top" Margin="8,0,0,0">
+                                    <Button Content="取消" FontSize="12" Padding="8,4"
+                                            Command="{Binding DataContext.CancelTaskCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}"
+                                            IsVisible="{Binding Status, Converter={x:Static local:Converters.IsRunningOrPending}}" />
+                                    <Button Content="重试" FontSize="12" Padding="8,4"
+                                            Command="{Binding DataContext.RetryTaskCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}"
+                                            IsVisible="{Binding Status, Converter={x:Static local:Converters.IsFailedOrCancelled}}" />
+                                    <Button Content="打开文件夹" FontSize="12" Padding="8,4"
+                                            Command="{Binding DataContext.OpenOutputFolderCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}"
+                                            IsVisible="{Binding Status, Converter={x:Static local:Converters.IsCompletedOrFailed}}" />
+                                    <Button Content="移除" FontSize="12" Padding="8,4"
+                                            Command="{Binding DataContext.RemoveTaskCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}" />
+                                </StackPanel>
+
+                                <StackPanel Spacing="6">
+                                    <!-- File name row -->
+                                    <DockPanel>
+                                        <Border DockPanel.Dock="Left" CornerRadius="4" Padding="6,2"
+                                                Margin="0,0,8,0"
+                                                Background="{Binding Status, Converter={x:Static local:Converters.StatusToBrush}}">
+                                            <TextBlock Text="{Binding StatusText}" FontSize="12"
+                                                       Foreground="White" />
+                                        </Border>
+                                        <TextBlock Text="{Binding FileName}" FontWeight="SemiBold"
+                                                   VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </DockPanel>
+
+                                    <!-- Output info -->
+                                    <TextBlock FontSize="12"
+                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                               TextTrimming="CharacterEllipsis">
+                                        <TextBlock.Text>
+                                            <MultiBinding StringFormat="→ {0}">
+                                                <Binding Path="OutputFileName" />
+                                            </MultiBinding>
+                                        </TextBlock.Text>
+                                    </TextBlock>
+
+                                    <!-- Progress bar -->
+                                    <ProgressBar Value="{Binding Progress}" Minimum="0" Maximum="1"
+                                                 Height="6" CornerRadius="3"
+                                                 IsVisible="{Binding Status, Converter={x:Static local:Converters.IsRunning}}" />
+
+                                    <!-- Details row -->
+                                    <WrapPanel Orientation="Horizontal"
+                                               IsVisible="{Binding Status, Converter={x:Static local:Converters.IsRunning}}">
+                                        <TextBlock FontSize="12" Margin="0,0,16,0"
+                                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                            <TextBlock.Text>
+                                                <MultiBinding StringFormat="进度: {0:P0}">
+                                                    <Binding Path="Progress" />
+                                                </MultiBinding>
+                                            </TextBlock.Text>
+                                        </TextBlock>
+                                        <TextBlock FontSize="12" Margin="0,0,16,0"
+                                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                   Text="{Binding Speed, StringFormat='速度: {0:F1}x'}" />
+                                        <TextBlock FontSize="12" Margin="0,0,16,0"
+                                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                   Text="{Binding ElapsedText, StringFormat='已用: {0}'}" />
+                                        <TextBlock FontSize="12"
+                                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                                   Text="{Binding Eta, Converter={x:Static local:Converters.EtaConverter}}" />
+                                    </WrapPanel>
+
+                                    <!-- Error message -->
+                                    <TextBlock Text="{Binding ErrorMessage}" FontSize="12"
+                                               Foreground="Red" TextWrapping="Wrap"
+                                               IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>
