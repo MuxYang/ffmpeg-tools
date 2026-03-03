@@ -1,1 +1,1 @@
-.\build.ps1 -Compress
+powershell build.ps1 -Compress

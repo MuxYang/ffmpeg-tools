@@ -2,14 +2,17 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="FFmpegTools.Views.AboutPage">
 
-    <ScrollViewer Padding="24">
-        <StackPanel Spacing="24" MaxWidth="600">
-            <TextBlock Text="关于" FontSize="28" FontWeight="Bold" Margin="0,0,0,8" />
+    <DockPanel>
+        <!-- Scrollable Content -->
+        <ScrollViewer Padding="24">
+            <StackPanel Spacing="16" MaxWidth="900">
+                <!-- Title -->
+                <TextBlock Text="关于" FontSize="28" FontWeight="Bold" Margin="0,0,0,8" />
 
             <!-- App Info -->
             <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1" CornerRadius="8" Padding="24">
+                    BorderThickness="1" CornerRadius="8" Padding="16">
                 <StackPanel Spacing="16">
                     <StackPanel Spacing="4">
                         <TextBlock Text="FFmpeg Tools" FontSize="20" FontWeight="Bold" />
@@ -39,7 +42,7 @@
             <!-- Features -->
             <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1" CornerRadius="8" Padding="24">
+                    BorderThickness="1" CornerRadius="8" Padding="16">
                 <StackPanel Spacing="12">
                     <TextBlock Text="主要功能" FontSize="16" FontWeight="Bold" />
                     
@@ -80,7 +83,7 @@
             <!-- Requirements -->
             <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1" CornerRadius="8" Padding="24">
+                    BorderThickness="1" CornerRadius="8" Padding="16">
                 <StackPanel Spacing="12">
                     <TextBlock Text="系统要求" FontSize="16" FontWeight="Bold" />
                     
@@ -103,11 +106,46 @@
                 </StackPanel>
             </Border>
 
+            <!-- License -->
+            <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="8" Padding="16">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="许可证" FontSize="16" FontWeight="Bold" />
+                    
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="本项目采用 GPL-3.0 协议授权。" TextWrapping="Wrap" />
+                        <TextBlock Text="这意味着您可以自由地使用、修改和分发本软件，但必须遵守以下条件：" TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="•" />
+                            <TextBlock Text="任何修改或衍生作品必须同样采用 GPL-3.0 授权" />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="•" />
+                            <TextBlock Text="必须保留原作者信息和协议声明" />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="•" />
+                            <TextBlock Text="分发本软件必须包含完整的源代码" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <TextBlock Text="详见文件根目录的 LICENSE 文件。" 
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+            </Border>
+
             <!-- Copyright -->
-            <TextBlock Text="© 2026 MuxYang. 保留所有权利。"
+            <TextBlock Text="© 2026 MuxYang. All Rights Reserved."
                        Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                        HorizontalAlignment="Center"
                        Margin="0,16,0,0" />
         </StackPanel>
     </ScrollViewer>
+</DockPanel>
 </UserControl>

@@ -43,7 +43,7 @@
                         DragDrop.AllowDrop="True">
                     <StackPanel Spacing="8">
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <ui:SymbolIcon Symbol="Attach" FontSize="20" />
+                            <ui:SymbolIcon Symbol="Attach" FontSize="20" Width="24" Height="24" />
                             <TextBlock Text="输入文件" FontWeight="SemiBold" FontSize="16"
                                        VerticalAlignment="Center" />
                             <TextBlock Text="(需要至少2个文件)" FontSize="12"

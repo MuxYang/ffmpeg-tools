@@ -24,6 +24,10 @@ public partial class MainWindow : Window
             };
         }
 
+        // Set NavigationView pane width
+        NavView.OpenPaneLength = 280;
+        NavView.CompactPaneLength = 60;
+
         NavView.SelectedItem = NavView.MenuItems.OfType<NavigationViewItem>().FirstOrDefault();
     }
 
